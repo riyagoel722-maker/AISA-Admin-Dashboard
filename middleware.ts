@@ -1,0 +1,71 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+
+/**
+ * Runs on every request. Three jobs:
+ *   1. Refresh the Supabase auth session cookie.
+ *   2. Protect /admin — redirect anonymous users to /login.
+ *   3. Serve CMS-managed 301/302 redirects for public paths.
+ */
+export async function middleware(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options as never)
+          );
+        },
+      },
+    }
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+
+  // 2. Guard the admin area.
+  if (pathname.startsWith("/admin") && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
+
+  // 3. CMS redirects (public paths only).
+  if (!pathname.startsWith("/admin") && !pathname.startsWith("/api")) {
+    const { data: rule } = await supabase
+      .from("redirects")
+      .select("destination_url, type")
+      .eq("source_path", pathname)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (rule) {
+      return NextResponse.redirect(
+        new URL(rule.destination_url, request.url),
+        rule.type === "301" ? 301 : 302
+      );
+    }
+  }
+
+  return response;
+}
+
+export const config = {
+  // Skip static assets and image optimisation.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+};
