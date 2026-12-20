@@ -211,7 +211,12 @@ create trigger pages_updated_at before update on pages
   for each row execute function set_updated_at();
 
 -- ---- Auto-create a profile when a user signs up ---------------------------
-create or replace function handle_new_user() returns trigger as $$
+create or replace function handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
 begin
   insert into public.profiles (id, email, full_name, role, status)
   values (
@@ -220,10 +225,11 @@ begin
     coalesce(new.raw_user_meta_data->>'full_name', ''),
     coalesce((new.raw_user_meta_data->>'role')::user_role, 'contributor'),
     'active'
-  );
+  )
+  on conflict (id) do nothing;
   return new;
 end;
-$$ language plpgsql security definer;
+$$;
 
 create trigger on_auth_user_created
   after insert on auth.users
