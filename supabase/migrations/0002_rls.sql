@@ -4,23 +4,25 @@
 -- ==========================================================================
 
 -- Helper: the role of the current user (null for anonymous visitors).
-create or replace function auth_role() returns user_role as $$
-  select role from public.profiles where id = auth.uid();
-$$ language sql stable security definer;
+-- security definer + set search_path so they run reliably and bypass RLS
+-- when reading profiles (prevents recursion / profile-read failures).
+create or replace function auth_role() returns user_role
+  language sql stable security definer set search_path = public
+as $$ select role from public.profiles where id = auth.uid(); $$;
 
-create or replace function is_staff() returns boolean as $$
-  select auth.uid() is not null
-     and exists (select 1 from public.profiles
-                 where id = auth.uid() and status = 'active');
-$$ language sql stable security definer;
+create or replace function is_staff() returns boolean
+  language sql stable security definer set search_path = public
+as $$ select auth.uid() is not null
+       and exists (select 1 from public.profiles
+                   where id = auth.uid() and status = 'active'); $$;
 
-create or replace function is_editor_plus() returns boolean as $$
-  select auth_role() in ('administrator', 'editor');
-$$ language sql stable security definer;
+create or replace function is_editor_plus() returns boolean
+  language sql stable security definer set search_path = public
+as $$ select auth_role() in ('administrator', 'editor'); $$;
 
-create or replace function is_admin() returns boolean as $$
-  select auth_role() = 'administrator';
-$$ language sql stable security definer;
+create or replace function is_admin() returns boolean
+  language sql stable security definer set search_path = public
+as $$ select auth_role() = 'administrator'; $$;
 
 -- Enable RLS on every table -------------------------------------------------
 alter table profiles        enable row level security;
@@ -41,8 +43,11 @@ alter table revisions       enable row level security;
 alter table activity_logs   enable row level security;
 
 -- ---- Profiles -------------------------------------------------------------
-create policy "read own or staff reads all" on profiles for select
-  using (id = auth.uid() or is_editor_plus());
+-- Self-read must NOT call a function (avoids any recursion); staff-read is separate.
+create policy "profiles self read" on profiles for select
+  using (id = auth.uid());
+create policy "profiles staff read" on profiles for select
+  using (is_editor_plus());
 create policy "admin manages users" on profiles for all
   using (is_admin()) with check (is_admin());
 create policy "update own profile" on profiles for update
