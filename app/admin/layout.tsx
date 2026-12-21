@@ -1,3 +1,4 @@
+import "../globals.css";
 import { requireProfile } from "@/lib/auth/session";
 import Sidebar from "@/components/admin/Sidebar";
 import Topbar from "@/components/admin/Topbar";

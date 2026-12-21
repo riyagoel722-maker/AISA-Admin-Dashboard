@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import "./globals.css";
+// NOTE: globals.css (the WordPress-style admin design) is imported only in the
+// admin and login layouts so it never affects the public site, which uses its
+// own stylesheet (public/assets/css/style.css).
 
 export const metadata: Metadata = {
-  title: "AISA CMS",
-  description: "Admin dashboard for AI Solutions & Automation.",
+  title: "AISA",
+  description: "AI Solutions & Automation.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
