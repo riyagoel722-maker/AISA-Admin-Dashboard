@@ -36,6 +36,15 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const host = request.headers.get("host") ?? "";
+  const isAdminHost = host.startsWith("admin.");
+
+  // 0. On the admin subdomain, send the root to the dashboard (not the public site).
+  if (isAdminHost && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = user ? "/admin" : "/login";
+    return NextResponse.redirect(url);
+  }
 
   // 2. Guard the admin area.
   if (pathname.startsWith("/admin") && !user) {
