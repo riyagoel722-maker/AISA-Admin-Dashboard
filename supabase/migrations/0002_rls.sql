@@ -135,3 +135,16 @@ create policy "staff reads revisions" on revisions for select using (is_staff())
 create policy "staff writes revisions" on revisions for insert with check (is_staff());
 create policy "staff reads activity" on activity_logs for select using (is_staff());
 create policy "staff writes activity" on activity_logs for insert with check (is_staff());
+
+-- ==========================================================================
+-- Grant table access to the Supabase API roles. RLS still governs ROW access;
+-- these grants let the roles reach the tables at all. Without them, every query
+-- from the app fails with "permission denied for table ...".
+-- ==========================================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+grant all on all functions in schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
