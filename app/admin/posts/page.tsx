@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { trashPost, restorePost } from "./actions";
+import { SITE_URL } from "@/lib/site";
 import LocalTime from "@/components/admin/LocalTime";
 import { DEFAULT_AUTHOR, type Post, type ContentStatus } from "@/lib/types";
 
@@ -97,8 +98,13 @@ export default async function PostsPage({
                     ) : (
                       <TrashLink id={p.id} />
                     )}
-                    <span> | </span>
-                    <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">View</a>
+                    {/* Only a published post has a page to open */}
+                    {p.status === "published" && (
+                      <>
+                        <span> | </span>
+                        <a href={`${SITE_URL}/blog/${p.slug}`} target="_blank" rel="noreferrer">View</a>
+                      </>
+                    )}
                   </div>
                 </td>
                 <td style={{ color: "var(--body)" }}>{p.author_name || DEFAULT_AUTHOR}</td>
