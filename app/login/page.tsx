@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import GoogleButton from "@/components/admin/GoogleButton";
 import LoginForm from "@/components/admin/LoginForm";
 
@@ -9,7 +10,6 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://aisolutionsandautomation.com";
 
   return (
     <main className="wp-login">
@@ -22,7 +22,7 @@ export default async function LoginPage({
 
         <div className="login-links">
           <a href="#">Lost your password?</a>
-          <a href={site}>← Go to AISA</a>
+          <a href={SITE_URL}>← Go to AISA</a>
         </div>
       </div>
     </main>

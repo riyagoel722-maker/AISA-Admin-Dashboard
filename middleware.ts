@@ -1,13 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { SITE_URL } from "@/lib/site";
+
+const PUBLIC_HOST = new URL(SITE_URL).host;
+
+/** Paths that work on any address. Everything else is a public page. */
+const PRIVATE_PATHS = /^\/(admin|login|api)(\/|$)/;
 
 /**
- * Runs on every request. Three jobs:
+ * Runs on every request. Four jobs:
+ *   0. Keep public pages on the public address only.
  *   1. Refresh the Supabase auth session cookie.
  *   2. Protect /admin — redirect anonymous users to /login.
  *   3. Serve CMS-managed 301/302 redirects for public paths.
  */
 export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const host = request.headers.get("host") ?? "";
+  const isAdminHost = host.startsWith("admin.");
+
+  // One deployment answers on several addresses: the public one, the admin one and
+  // Vercel's own *.vercel.app. Public pages must live only on the first, or search
+  // engines find copies. Preview deployments (not production) keep working as they are.
+  const isExtraAddress = isAdminHost || process.env.VERCEL_ENV === "production";
+  const isAdminRoot = isAdminHost && pathname === "/";
+  if (isExtraAddress && host !== PUBLIC_HOST && !isAdminRoot && !PRIVATE_PATHS.test(pathname)) {
+    return NextResponse.redirect(`${SITE_URL}${pathname}${search}`, 308);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -35,11 +55,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-  const host = request.headers.get("host") ?? "";
-  const isAdminHost = host.startsWith("admin.");
-
-  // 0. On the admin subdomain, send the root to the dashboard (not the public site).
+  // 1. On the admin subdomain, send the root to the dashboard (not the public site).
   if (isAdminHost && pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = user ? "/admin" : "/login";

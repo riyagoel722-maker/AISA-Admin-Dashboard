@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Home, MessageSquare, Plus, Settings, LogOut } from "lucide-react";
+import { SITE_URL } from "@/lib/site";
 import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/types";
 
@@ -11,14 +12,13 @@ export default function Topbar({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
   const initials = (profile.full_name || profile.email || "A")
     .split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://aisolutionsandautomation.com";
 
   return (
     <div className="wp-bar">
       <span style={{ display: "grid", placeItems: "center", width: 30 }}>
         <span className="wp-wmark">A</span>
       </span>
-      <a href={site} target="_blank" rel="noreferrer"><Home />AISA – AI Solutions &amp; Automation</a>
+      <a href={SITE_URL} target="_blank" rel="noreferrer"><Home />AISA – AI Solutions &amp; Automation</a>
       <Link href="/admin/comments"><MessageSquare /></Link>
       <Link href="/admin/posts/new"><Plus />New</Link>
 
