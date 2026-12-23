@@ -26,11 +26,14 @@ export default function Sidebar({ role }: { role: UserRole }) {
         return (
           <div key={item.href}>
             {sep && <div className="wp-sep" />}
-            <Link href={item.href} className={`wp-mi ${active ? "cur" : ""}`}>
-              <Icon />
-              <span className="wp-label">{item.label}</span>
-              {item.cap ? <span className="wp-cap">{item.cap}</span> : null}
-              {/* hover fly-out for non-active items with a submenu */}
+            <div className="wp-item">
+              <Link href={item.href} className={`wp-mi ${active ? "cur" : ""}`}>
+                <Icon />
+                <span className="wp-label">{item.label}</span>
+                {item.cap ? <span className="wp-cap">{item.cap}</span> : null}
+              </Link>
+              {/* Hover fly-out for non-active items. Beside the link, not inside it: links
+                  within links are invalid and make React rebuild the page after it loads. */}
               {!active && item.sub && (
                 <div className="wp-flyout">
                   <div className="fh">{item.label}</div>
@@ -39,7 +42,7 @@ export default function Sidebar({ role }: { role: UserRole }) {
                   ))}
                 </div>
               )}
-            </Link>
+            </div>
             {/* inline submenu for the active item */}
             {active && item.sub && (
               <div className="wp-sub">

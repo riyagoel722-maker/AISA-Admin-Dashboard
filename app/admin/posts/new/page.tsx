@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import PostEditor from "@/components/admin/PostEditor";
 import { createPost } from "../actions";
+import { getAuthorNames } from "@/lib/authors";
 import { createClient } from "@/lib/supabase/server";
 import type { Category } from "@/lib/types";
 
@@ -19,13 +20,13 @@ async function getCategories(): Promise<Category[]> {
 }
 
 export default async function NewPost() {
-  const categories = await getCategories();
+  const [categories, authorNames] = await Promise.all([getCategories(), getAuthorNames().catch(() => [])]);
   return (
     <div className="space-y-5">
       <Link href="/admin/posts" className="inline-flex items-center gap-1 text-sm" style={{ color: "var(--color-muted)" }}>
         <ChevronLeft size={15} /> Back to posts
       </Link>
-      <PostEditor action={createPost} categories={categories} />
+      <PostEditor action={createPost} categories={categories} authorNames={authorNames} />
     </div>
   );
 }

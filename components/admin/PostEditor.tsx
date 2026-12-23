@@ -1,19 +1,39 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered,
   Quote, Link2, Code, Save, Send, CalendarClock,
 } from "lucide-react";
 import { slugify } from "@/lib/slug";
-import type { Category, Post, SeoMeta } from "@/lib/types";
+import type { SaveResult } from "@/app/admin/posts/actions";
+import type { Category, ContentStatus, Post, SeoMeta } from "@/lib/types";
+import AuthorField from "./AuthorField";
+import BannerField from "./BannerField";
 
 interface Props {
-  action: (formData: FormData) => void;
+  action: (formData: FormData) => Promise<SaveResult>;
   categories: Category[];
+  authorNames: string[];
   post?: Partial<Post>;
   seo?: SeoMeta;
   categoryId?: string;
+  initialNotice?: Notice;
+}
+
+type Notice = Pick<SaveResult, "status" | "error">;
+
+const SAVED: Partial<Record<ContentStatus, string>> = {
+  draft: "Draft saved.",
+  published: "Saved. The article is live.",
+  scheduled: "Scheduled. It will go live by itself at the time below.",
+};
+
+/** The value a datetime-local field expects, in the browser's own time zone. */
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
 const TOOLS = [
@@ -28,17 +48,41 @@ const TOOLS = [
   { cmd: "createLink", icon: Link2, label: "Link" },
 ];
 
-export default function PostEditor({ action, categories, post, seo, categoryId }: Props) {
+export default function PostEditor({ action, categories, authorNames, post, seo, categoryId, initialNotice }: Props) {
   const editorRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLInputElement>(null);
-  const intentRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  const [notice, setNotice] = useState<Notice | undefined>(initialNotice);
+  const saving = useRef(false);
+  const unsaved = useRef(false);
+
+  // One object for the life of the editor. React rewrites the element whenever it is
+  // given a new one, which erased the article each time any other field changed.
+  const [initialBody] = useState({ __html: post?.body || "<p></p>" });
 
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(!!post?.slug);
   const [seoTitle, setSeoTitle] = useState(seo?.seo_title ?? "");
   const [metaDesc, setMetaDesc] = useState(seo?.meta_description ?? "");
-  const [showSchedule, setShowSchedule] = useState(false);
+  const [showSchedule, setShowSchedule] = useState(post?.status === "scheduled");
+  const [scheduleAt, setScheduleAt] = useState("");
+  const [timeZone, setTimeZone] = useState("");
+
+  // Only the browser knows the writer's time zone, so this can't be rendered on the server
+  useEffect(() => {
+    setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (post?.scheduled_at) setScheduleAt(toLocalInput(post.scheduled_at));
+  }, [post?.scheduled_at]);
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (unsaved.current) e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  const markUnsaved = () => { unsaved.current = true; };
 
   function exec(cmd: string) {
     if (cmd === "createLink") {
@@ -54,10 +98,46 @@ export default function PostEditor({ action, categories, post, seo, categoryId }
     editorRef.current?.focus();
   }
 
-  function submit(intent: string) {
-    if (bodyRef.current && editorRef.current) bodyRef.current.value = editorRef.current.innerHTML;
-    if (intentRef.current) intentRef.current.value = intent;
+  function save(e: React.FormEvent<HTMLFormElement>) {
+    // Handled here rather than by <form action>, which clears fields after every save
+    e.preventDefault();
+    if (saving.current) return;
+    const button = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const formData = new FormData(e.currentTarget);
+    formData.set("intent", button?.value || "draft");
+    formData.set("body", editorRef.current?.innerHTML ?? "");
+    formData.set("scheduled_at", scheduleAt ? new Date(scheduleAt).toISOString() : "");
+
+    saving.current = true;
+    unsaved.current = false;
+    setNotice(undefined);
+    startTransition(async () => {
+      let result: SaveResult;
+      try {
+        result = await action(formData);
+      } catch {
+        result = { error: "Not saved: the server could not be reached. Your text is still here, so try again." };
+      }
+
+      if (result.id && !post?.id) {
+        // First save: carry on editing this same post. "replace" keeps Back from
+        // returning to an empty form, and saving stays locked so no copy is made.
+        const outcome = result.error ? `error=${encodeURIComponent(result.error)}` : "saved=1";
+        startTransition(() => router.replace(`/admin/posts/${result.id}/edit?${outcome}`));
+        return;
+      }
+
+      saving.current = false;
+      if (result.error) unsaved.current = true;
+      startTransition(() => {
+        setNotice(result);
+        if (result.slug) setSlug(result.slug);
+      });
+    });
   }
+
+  const status = post?.status ?? "draft";
+  const locked = pending || uploading;
 
   const counter = (v: string, min: number, max: number) => {
     const ok = v.length >= min && v.length <= max;
@@ -65,10 +145,8 @@ export default function PostEditor({ action, categories, post, seo, categoryId }
   };
 
   return (
-    <form action={action} className="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
+    <form onSubmit={save} onInput={markUnsaved} className="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
       {post?.id && <input type="hidden" name="id" value={post.id} />}
-      <input type="hidden" name="body" ref={bodyRef} />
-      <input type="hidden" name="intent" ref={intentRef} defaultValue="draft" />
 
       {/* Main column ------------------------------------------------------ */}
       <div className="space-y-4 min-w-0">
@@ -109,10 +187,10 @@ export default function PostEditor({ action, categories, post, seo, categoryId }
           </div>
           <div
             ref={editorRef}
-            contentEditable
+            contentEditable={!(pending && !post?.id)}
             suppressContentEditableWarning
             className="prose-editor p-5 min-h-[360px] outline-none text-[0.95rem] leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: post?.body ?? "<p></p>" }}
+            dangerouslySetInnerHTML={initialBody}
           />
         </div>
 
@@ -126,31 +204,55 @@ export default function PostEditor({ action, categories, post, seo, categoryId }
       {/* Sidebar ---------------------------------------------------------- */}
       <div className="space-y-4">
         <div className="card p-4 space-y-3">
-          <h3 className="text-sm font-semibold">Publish</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">Publish</h3>
+            {post?.id && <span className={`badge badge-${status}`} style={{ textTransform: "capitalize" }}>{status}</span>}
+          </div>
+          {notice?.error && (
+            <p role="alert" className="rounded p-2 text-sm" style={{ background: "var(--color-danger-soft)", color: "var(--color-danger)" }}>
+              {notice.error}
+            </p>
+          )}
+          {notice?.status && !notice.error && (
+            <p role="status" className="rounded p-2 text-sm" style={{ background: "var(--color-good-soft)", color: "#0a7227" }}>
+              {SAVED[notice.status]}
+            </p>
+          )}
           <div className="flex flex-col gap-2">
-            <button type="submit" onClick={() => submit("draft")} className="btn btn-ghost justify-center">
-              <Save size={15} /> Save draft
+            <button type="submit" value="draft" disabled={locked} className="btn btn-ghost justify-center">
+              <Save size={15} /> {pending ? "Saving…" : status === "draft" ? "Save draft" : "Switch to draft"}
             </button>
-            <button type="submit" onClick={() => submit("published")} className="btn btn-primary justify-center">
-              <Send size={15} /> Publish
+            <button type="submit" value="published" disabled={locked} className="btn btn-primary justify-center">
+              <Send size={15} /> {status === "published" ? "Update" : status === "scheduled" ? "Publish now" : "Publish"}
             </button>
-            <button type="button" onClick={() => setShowSchedule((v) => !v)}
-              className="btn btn-ghost justify-center">
-              <CalendarClock size={15} /> Schedule
-            </button>
-            {showSchedule && (
+            {status !== "published" && (
+              <button type="button" onClick={() => setShowSchedule((v) => !v)} className="btn btn-ghost justify-center">
+                <CalendarClock size={15} /> Schedule
+              </button>
+            )}
+            {showSchedule && status !== "published" && (
               <div className="space-y-2 pt-1">
-                <input type="datetime-local" name="scheduled_at" className="field" />
-                <button type="submit" onClick={() => submit("scheduled")}
-                  className="btn btn-primary w-full justify-center">
-                  Schedule publication
+                <input type="datetime-local" aria-label="Publish date and time" className="field"
+                  value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} />
+                <button type="submit" value="scheduled" disabled={locked} className="btn btn-primary w-full justify-center">
+                  {status === "scheduled" ? "Update schedule" : "Schedule publication"}
                 </button>
                 <p className="text-xs" style={{ color: "var(--color-muted)" }}>
-                  Published automatically at the set time by the server (pg_cron), not a browser timer.
+                  Goes live by itself within a minute of this time{timeZone && ` (${timeZone} time)`}.
                 </p>
               </div>
             )}
           </div>
+        </div>
+
+        <div className="card p-4 space-y-3">
+          <h3 className="text-sm font-semibold">Featured banner</h3>
+          <BannerField initial={post?.featured_image ?? null} onUploading={setUploading} onChange={markUnsaved} />
+        </div>
+
+        <div className="card p-4 space-y-3">
+          <h3 className="text-sm font-semibold">Author</h3>
+          <AuthorField names={authorNames} value={post?.author_name ?? ""} />
         </div>
 
         <div className="card p-4 space-y-3">

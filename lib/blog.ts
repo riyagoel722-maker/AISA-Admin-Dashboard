@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { mediaUrl } from "@/lib/media";
+import { DEFAULT_AUTHOR } from "@/lib/types";
 
 export interface Category { slug: string; name: string; }
 
@@ -33,6 +35,8 @@ export function formatDate(d?: string | null): string {
   return dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+export interface Banner { url: string; alt: string; width: number | null; height: number | null; }
+
 export interface BlogPost {
   slug: string;
   title: string;
@@ -42,15 +46,22 @@ export interface BlogPost {
   updated_at: string | null;
   reading_time: number | null;
   categorySlug: string | null;
+  author: string;
+  banner: Banner | null;
 }
 
 type Row = {
   slug: string; title: string; excerpt: string | null; body?: string | null;
   published_at: string | null; updated_at?: string | null; reading_time: number | null;
   post_categories?: { categories: { slug: string } | null }[];
+  author_name?: string | null;
+  featured_image?: { storage_path: string; alt_text: string | null; width: number | null; height: number | null } | null;
 };
 
+const BANNER = "featured_image:media(storage_path, alt_text, width, height)";
+
 function toPost(r: Row): BlogPost {
+  const image = r.featured_image;
   return {
     slug: r.slug,
     title: r.title,
@@ -60,6 +71,8 @@ function toPost(r: Row): BlogPost {
     updated_at: r.updated_at ?? null,
     reading_time: r.reading_time,
     categorySlug: r.post_categories?.[0]?.categories?.slug ?? null,
+    author: r.author_name || DEFAULT_AUTHOR,
+    banner: image ? { url: mediaUrl(image.storage_path), alt: image.alt_text ?? "", width: image.width, height: image.height } : null,
   };
 }
 
@@ -70,7 +83,7 @@ export async function getPublishedPosts(categorySlug?: string): Promise<BlogPost
     const supabase = await createClient();
     const { data } = await supabase
       .from("posts")
-      .select("slug, title, excerpt, published_at, reading_time, post_categories(categories(slug))")
+      .select(`slug, title, excerpt, published_at, reading_time, post_categories(categories(slug)), ${BANNER}`)
       .eq("status", "published")
       .order("published_at", { ascending: false });
     let posts = ((data as unknown as Row[]) ?? []).map(toPost);
@@ -108,7 +121,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     const supabase = await createClient();
     const { data } = await supabase
       .from("posts")
-      .select("slug, title, excerpt, body, published_at, updated_at, reading_time, post_categories(categories(slug))")
+      .select(`*, post_categories(categories(slug)), ${BANNER}`)
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle();
@@ -130,7 +143,9 @@ export function cardHtmlString(post: BlogPost): string {
   const clock = `<svg aria-hidden="true" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
   const arrow = `<svg aria-hidden="true" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
   const spark = `<svg aria-hidden="true" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44"/></svg>`;
-  const cover = `<div class="cover cover--${cat}" role="img" aria-label="${escHtml(name)} illustration"><div class="bg-grid bg-grid--dark" aria-hidden="true"></div><svg class="cover-art" aria-hidden="true" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"><circle cx="330" cy="40" r="90"/><circle cx="330" cy="40" r="140"/><path d="M0 180 H120 L160 140 H260"/><path d="M40 225 V200 H200"/></g><g fill="#5cb6f0"><circle cx="160" cy="140" r="3.5"/><circle cx="260" cy="140" r="3.5"/><circle cx="200" cy="200" r="3.5"/></g></svg><div class="cover-icon"><span>${spark}</span></div></div>`;
+  const cover = post.banner
+    ? `<div class="cover"><img src="${escHtml(post.banner.url)}" alt="${escHtml(post.banner.alt)}" loading="lazy"></div>`
+    : `<div class="cover cover--${cat}" role="img" aria-label="${escHtml(name)} illustration"><div class="bg-grid bg-grid--dark" aria-hidden="true"></div><svg class="cover-art" aria-hidden="true" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"><circle cx="330" cy="40" r="90"/><circle cx="330" cy="40" r="140"/><path d="M0 180 H120 L160 140 H260"/><path d="M40 225 V200 H200"/></g><g fill="#5cb6f0"><circle cx="160" cy="140" r="3.5"/><circle cx="260" cy="140" r="3.5"/><circle cx="200" cy="200" r="3.5"/></g></svg><div class="cover-icon"><span>${spark}</span></div></div>`;
   return `<li><article class="article-card">${cover}<div class="article-card-body"><div><a class="badge" href="/blog?category=${cat}">${escHtml(name)}</a></div><h3><a class="stretched" href="/blog/${post.slug}">${escHtml(post.title)}</a></h3>${post.excerpt ? `<p class="excerpt">${escHtml(post.excerpt)}</p>` : ""}<div class="card-foot"><div class="meta"><span>${cal}<time datetime="${post.published_at ?? ""}">${formatDate(post.published_at)}</time></span><span>${clock}${post.reading_time ?? 1} min read</span></div><span class="read-more" aria-hidden="true">Read More ${arrow}</span></div></div></article></li>`;
 }
 

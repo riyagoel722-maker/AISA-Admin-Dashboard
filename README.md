@@ -49,6 +49,7 @@ npm install
    - `supabase/migrations/0002_rls.sql`
    - `supabase/migrations/0003_scheduled_publishing.sql`
    - `supabase/seed.sql`
+   - `supabase/migrations/0004_banner_author_scheduling.sql`
    (Or use the Supabase CLI: `supabase db push`.)
 
 ### 3. Environment variables
