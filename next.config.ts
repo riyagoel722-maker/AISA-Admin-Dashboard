@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   },
   // Redirects managed in the CMS are served at runtime by middleware.ts
   // (see lib/redirects). next.config redirects are for build-time/static ones.
+  // Put <title>, canonical and robots tags in <head> for every visitor instead of
+  // streaming them into <body>, where crawlers can ignore them.
+  htmlLimitedBots: /.*/,
   eslint: { ignoreDuringBuilds: true },
 };
 

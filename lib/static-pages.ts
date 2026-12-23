@@ -5,7 +5,7 @@ export const CONTACT_HTML = `    <section class="page-hero">
       <div class="container page-hero-inner">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="/index">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
+            <li><a href="/">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
             <li><span aria-current="page">Contact Us</span></li>
           </ol>
         </nav>
@@ -96,7 +96,7 @@ export const PRIVACY_POLICY_HTML = `    <!-- PLACEHOLDER: replace the box below 
       <div class="container page-hero-inner">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="/index">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
+            <li><a href="/">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
             <li><span aria-current="page">Privacy Policy</span></li>
           </ol>
         </nav>
@@ -114,7 +114,7 @@ export const PRIVACY_POLICY_HTML = `    <!-- PLACEHOLDER: replace the box below 
         <p>Our privacy policy will be published here before the website launches. If you have a question in the meantime, please get in touch.</p>
         <div class="actions">
           <a class="btn btn--primary" href="/contact">Contact Us <svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/> </svg></a>
-          <a class="btn btn--secondary" href="/index">Back to Home</a>
+          <a class="btn btn--secondary" href="/">Back to Home</a>
         </div>
       </div>
     </div>`;
@@ -126,7 +126,7 @@ export const TERMS_AND_CONDITIONS_HTML = `    <!-- PLACEHOLDER: replace the box 
       <div class="container page-hero-inner">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="/index">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
+            <li><a href="/">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
             <li><span aria-current="page">Terms &amp; Conditions</span></li>
           </ol>
         </nav>
@@ -144,7 +144,7 @@ export const TERMS_AND_CONDITIONS_HTML = `    <!-- PLACEHOLDER: replace the box 
         <p>Our terms &amp; conditions will be published here before the website launches. If you have a question in the meantime, please get in touch.</p>
         <div class="actions">
           <a class="btn btn--primary" href="/contact">Contact Us <svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/> </svg></a>
-          <a class="btn btn--secondary" href="/index">Back to Home</a>
+          <a class="btn btn--secondary" href="/">Back to Home</a>
         </div>
       </div>
     </div>`;
@@ -156,7 +156,7 @@ export const DISCLAIMER_HTML = `    <!-- PLACEHOLDER: replace the box below with
       <div class="container page-hero-inner">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="/index">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
+            <li><a href="/">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
             <li><span aria-current="page">Disclaimer</span></li>
           </ol>
         </nav>
@@ -174,7 +174,7 @@ export const DISCLAIMER_HTML = `    <!-- PLACEHOLDER: replace the box below with
         <p>Our disclaimer will be published here before the website launches. If you have a question in the meantime, please get in touch.</p>
         <div class="actions">
           <a class="btn btn--primary" href="/contact">Contact Us <svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/> </svg></a>
-          <a class="btn btn--secondary" href="/index">Back to Home</a>
+          <a class="btn btn--secondary" href="/">Back to Home</a>
         </div>
       </div>
     </div>`;
@@ -186,7 +186,7 @@ export const COOKIE_POLICY_HTML = `    <!-- PLACEHOLDER: replace the box below w
       <div class="container page-hero-inner">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="/index">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
+            <li><a href="/">Home</a><svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/> </svg></li>
             <li><span aria-current="page">Cookie Policy</span></li>
           </ol>
         </nav>
@@ -204,7 +204,7 @@ export const COOKIE_POLICY_HTML = `    <!-- PLACEHOLDER: replace the box below w
         <p>Our cookie policy will be published here before the website launches. If you have a question in the meantime, please get in touch.</p>
         <div class="actions">
           <a class="btn btn--primary" href="/contact">Contact Us <svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/> </svg></a>
-          <a class="btn btn--secondary" href="/index">Back to Home</a>
+          <a class="btn btn--secondary" href="/">Back to Home</a>
         </div>
       </div>
     </div>`;
