@@ -13,6 +13,16 @@ export const CATEGORIES: Record<string, string> = {
 
 export const CATEGORY_ORDER = Object.keys(CATEGORIES);
 
+/** Introductions shown on the category pages and used as their meta descriptions. */
+export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  "ai-news-trends": "Evidence-based coverage of AI releases, company announcements and industry developments, with confirmed facts kept separate from speculation.",
+  "ai-tools-reviews": "Reviews, comparisons and practical assessments of AI tools and software for businesses and professionals.",
+  "business-automation": "Ways to automate repetitive tasks, connect business applications and simplify everyday workflows.",
+  "ai-for-marketing": "How marketers and content teams can use AI for research, content, campaigns and reporting, responsibly.",
+  "productivity-workflows": "Practical workflows that help individuals and teams use AI to save time and work more effectively.",
+  "ai-guides-tutorials": "Step-by-step guides and plain-English explainers for people learning to use AI at work.",
+};
+
 export function categoryName(slug?: string | null): string {
   return (slug && CATEGORIES[slug]) || "Insights";
 }
@@ -29,13 +39,14 @@ export interface BlogPost {
   excerpt: string | null;
   body: string | null;
   published_at: string | null;
+  updated_at: string | null;
   reading_time: number | null;
   categorySlug: string | null;
 }
 
 type Row = {
   slug: string; title: string; excerpt: string | null; body?: string | null;
-  published_at: string | null; reading_time: number | null;
+  published_at: string | null; updated_at?: string | null; reading_time: number | null;
   post_categories?: { categories: { slug: string } | null }[];
 };
 
@@ -46,6 +57,7 @@ function toPost(r: Row): BlogPost {
     excerpt: r.excerpt,
     body: r.body ?? null,
     published_at: r.published_at,
+    updated_at: r.updated_at ?? null,
     reading_time: r.reading_time,
     categorySlug: r.post_categories?.[0]?.categories?.slug ?? null,
   };
@@ -69,13 +81,34 @@ export async function getPublishedPosts(categorySlug?: string): Promise<BlogPost
   }
 }
 
+/**
+ * Address and last-changed date of every published post, newest first.
+ * Unlike the page queries this throws when the database can't be read: search
+ * engines retry a failed sitemap, but would take an empty one at face value.
+ */
+export async function getSitemapPosts(): Promise<{ slug: string; categorySlug: string | null; updated_at: string }[]> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("slug, updated_at, post_categories(categories(slug))")
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+  if (error) throw new Error(`Sitemap: could not load posts: ${error.message}`);
+  return (data as unknown as (Pick<Row, "slug" | "post_categories"> & { updated_at: string })[]).map((r) => ({
+    slug: r.slug,
+    updated_at: r.updated_at,
+    categorySlug: r.post_categories?.[0]?.categories?.slug ?? null,
+  }));
+}
+
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return null;
   try {
     const supabase = await createClient();
     const { data } = await supabase
       .from("posts")
-      .select("slug, title, excerpt, body, published_at, reading_time, post_categories(categories(slug))")
+      .select("slug, title, excerpt, body, published_at, updated_at, reading_time, post_categories(categories(slug))")
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle();

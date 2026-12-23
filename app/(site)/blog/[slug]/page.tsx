@@ -3,10 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getSeo, getPublishedPosts, categoryName, formatDate } from "@/lib/blog";
+import { SITE_URL } from "@/lib/site";
 import ArticleCard from "@/components/site/ArticleCard";
 import NewsletterStrip from "@/components/site/NewsletterStrip";
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://aisolutionsandautomation.com";
 
 const Chevron = () => (<svg aria-hidden="true" className="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>);
 const Author = () => (<svg aria-hidden="true" className="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>);
@@ -20,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return { title: "Not found | AISA" };
   const title = seo?.seo_title || `${post.title} | AISA`;
   const description = seo?.meta_description || post.excerpt || "";
-  const url = `${SITE}/blog/${post.slug}`;
+  const url = `${SITE_URL}/blog/${post.slug}`;
   return {
     title,
     description,
@@ -48,9 +47,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     headline: post.title,
     description: post.excerpt || "",
     datePublished: post.published_at,
+    dateModified: post.updated_at ?? post.published_at,
     author: { "@type": "Organization", name: "AISA Editorial Team" },
     publisher: { "@type": "Organization", name: "AISA – AI Solutions & Automation" },
-    mainEntityOfPage: `${SITE}/blog/${post.slug}`,
+    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
   };
 
   return (

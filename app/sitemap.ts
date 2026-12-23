@@ -1,19 +1,35 @@
-export const dynamic = "force-dynamic";
 import type { MetadataRoute } from "next";
-import { getPublishedPosts } from "@/lib/blog";
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://aisolutionsandautomation.com";
+import { CATEGORY_ORDER, getSitemapPosts } from "@/lib/blog";
+import { SITE_URL } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+type Entry = MetadataRoute.Sitemap[number];
+
+/**
+ * Home, blog, each category that has articles, every published article, contact.
+ * Policy pages are left out while they are noindex. Google ignores <priority> and
+ * <changefreq>, so only <lastmod> is given, and only where the real date is known.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getPublishedPosts();
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: `${SITE}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE}/blog`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE}/contact`, changeFrequency: "yearly", priority: 0.5 },
+  const posts = await getSitemapPosts();
+  const entry = (path: string, lastModified?: string): Entry => ({
+    url: `${SITE_URL}${path}`,
+    ...(lastModified ? { lastModified } : {}),
+  });
+  // ISO timestamps from the database sort correctly as text
+  const latest = (list: typeof posts) => list.map((p) => p.updated_at).sort().at(-1);
+
+  const categories = CATEGORY_ORDER.flatMap((slug) => {
+    const inCategory = posts.filter((p) => p.categorySlug === slug);
+    return inCategory.length ? [entry(`/blog?category=${slug}`, latest(inCategory))] : [];
+  });
+
+  return [
+    entry("/", latest(posts)),
+    entry("/blog", latest(posts)),
+    ...categories,
+    ...posts.map((p) => entry(`/blog/${p.slug}`, p.updated_at)),
+    entry("/contact"),
   ];
-  const postPages: MetadataRoute.Sitemap = posts.map((p) => ({
-    url: `${SITE}/blog/${p.slug}`,
-    lastModified: p.published_at ? new Date(p.published_at) : undefined,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-  return [...staticPages, ...postPages];
 }
