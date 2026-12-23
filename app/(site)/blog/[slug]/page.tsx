@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getSeo, getPublishedPosts, categoryName, formatDate } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
+import { DEFAULT_AUTHOR } from "@/lib/types";
 import ArticleCard from "@/components/site/ArticleCard";
 import NewsletterStrip from "@/components/site/NewsletterStrip";
 
@@ -20,12 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = seo?.seo_title || `${post.title} | AISA`;
   const description = seo?.meta_description || post.excerpt || "";
   const url = `${SITE_URL}/blog/${post.slug}`;
+  const images = post.banner
+    ? [{ url: post.banner.url, alt: post.banner.alt, width: post.banner.width ?? undefined, height: post.banner.height ?? undefined }]
+    : undefined;
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "article", title, description, url, siteName: "AISA – AI Solutions & Automation" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "article", title, description, url, siteName: "AISA – AI Solutions & Automation", images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -48,7 +52,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     description: post.excerpt || "",
     datePublished: post.published_at,
     dateModified: post.updated_at ?? post.published_at,
-    author: { "@type": "Organization", name: "AISA Editorial Team" },
+    author: { "@type": post.author === DEFAULT_AUTHOR ? "Organization" : "Person", name: post.author },
+    ...(post.banner && { image: [post.banner.url] }),
     publisher: { "@type": "Organization", name: "AISA – AI Solutions & Automation" },
     mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
   };
@@ -74,7 +79,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <h1>{post.title}</h1>
               {post.excerpt && <p className="lead">{post.excerpt}</p>}
               <div className="meta">
-                <span className="author"><Author /> AISA Editorial Team</span>
+                <span className="author"><Author /> {post.author}</span>
                 <span><Cal /> <time dateTime={post.published_at ?? ""}>{formatDate(post.published_at)}</time></span>
                 <span><Clock /> {post.reading_time ?? 1} min read</span>
               </div>
@@ -83,6 +88,13 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </header>
 
         <div className="container article-main">
+          {post.banner && (
+            <div className="article-cover">
+              <div className="cover" style={post.banner.width && post.banner.height ? { aspectRatio: `${post.banner.width} / ${post.banner.height}` } : undefined}>
+                <img src={post.banner.url} alt={post.banner.alt} fetchPriority="high" />
+              </div>
+            </div>
+          )}
           <div className="article-layout">
             <div className="article-content" style={{ gridColumn: "1 / -1" }}>
               <div className="article-body" dangerouslySetInnerHTML={{ __html: post.body || "" }} />

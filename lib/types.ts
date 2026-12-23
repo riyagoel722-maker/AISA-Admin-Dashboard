@@ -32,6 +32,17 @@ export interface Tag {
   description: string | null;
 }
 
+export interface Media {
+  id: string;
+  storage_path: string;
+  alt_text: string | null;
+  width: number | null;
+  height: number | null;
+}
+
+/** Shown when a post has no author name of its own. */
+export const DEFAULT_AUTHOR = "AISA Editorial Team";
+
 export interface Post {
   id: string;
   slug: string;
@@ -40,6 +51,7 @@ export interface Post {
   body: string | null;
   status: ContentStatus;
   author_id: string | null;
+  author_name: string | null;
   featured_image_id: string | null;
   reading_time: number | null;
   published_at: string | null;
@@ -47,7 +59,7 @@ export interface Post {
   created_at: string;
   updated_at: string;
   // joined
-  author?: Pick<Profile, "full_name">;
+  featured_image?: Media | null;
   categories?: Category[];
 }
 

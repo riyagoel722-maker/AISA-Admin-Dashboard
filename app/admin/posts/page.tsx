@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { trashPost, restorePost } from "./actions";
-import type { Post, ContentStatus } from "@/lib/types";
+import LocalTime from "@/components/admin/LocalTime";
+import { DEFAULT_AUTHOR, type Post, type ContentStatus } from "@/lib/types";
 
 export const metadata = { title: "Posts · AISA CMS" };
 
@@ -25,13 +26,14 @@ async function fetchPosts(filter: string, q: string): Promise<Post[] | null> {
     const supabase = await createClient();
     let query = supabase
       .from("posts")
-      .select("id, slug, title, status, published_at, updated_at, author:profiles(full_name)")
+      .select("id, slug, title, status, published_at, scheduled_at, updated_at, author_name")
       .order("updated_at", { ascending: false });
     const tab = TABS.find((t) => t.key === filter);
     if (tab?.status) query = query.eq("status", tab.status);
     else query = query.neq("status", "trash");
     if (q) query = query.ilike("title", `%${q}%`);
-    const { data } = await query;
+    const { data, error } = await query;
+    if (error) throw error;
     return (data as unknown as Post[]) ?? [];
   } catch {
     return null;
@@ -67,7 +69,7 @@ export default async function PostsPage({
       </div>
 
       {posts === null ? (
-        <Empty text="Couldn't reach the database. Check your Supabase keys." />
+        <Empty text="Couldn't load the posts from the database. Reload the page, and check Supabase if it keeps happening." />
       ) : posts.length === 0 ? (
         <Empty text="No posts found." />
       ) : (
@@ -77,7 +79,7 @@ export default async function PostsPage({
               <th>Title</th>
               <th style={{ width: 160 }}>Author</th>
               <th style={{ width: 120 }}>Status</th>
-              <th style={{ width: 120 }}>Date</th>
+              <th style={{ width: 180 }}>Date</th>
             </tr>
           </thead>
           <tbody>
@@ -99,9 +101,13 @@ export default async function PostsPage({
                     <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">View</a>
                   </div>
                 </td>
-                <td style={{ color: "var(--body)" }}>{p.author?.full_name || "—"}</td>
+                <td style={{ color: "var(--body)" }}>{p.author_name || DEFAULT_AUTHOR}</td>
                 <td><span className={`badge ${badgeClass(p.status)}`} style={{ textTransform: "capitalize" }}>{p.status}</span></td>
-                <td style={{ color: "var(--muted)" }}>{new Date(p.updated_at).toLocaleDateString()}</td>
+                <td style={{ color: "var(--muted)" }}>
+                  {p.status === "scheduled" && p.scheduled_at
+                    ? <>Goes live <LocalTime iso={p.scheduled_at} /></>
+                    : new Date(p.updated_at).toLocaleDateString()}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -33,7 +33,9 @@ export default function ArticleCard({ post, headingTag = "h3" }: { post: BlogPos
   return (
     <li>
       <article className="article-card">
-        <Cover category={cat} label={name} />
+        {post.banner
+          ? <div className="cover"><img src={post.banner.url} alt={post.banner.alt} loading="lazy" /></div>
+          : <Cover category={cat} label={name} />}
         <div className="article-card-body">
           <div>
             <Link className="badge" href={`/blog?category=${cat}`}>{name}</Link>

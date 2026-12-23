@@ -105,7 +105,8 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; }
   position: absolute; left: 160px; top: 0; min-width: 175px; background: #2c3338;
   display: none; z-index: 50; box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
-.wp-mi:hover .wp-flyout { display: block; }
+.wp-item { position: relative; }
+.wp-item:hover .wp-flyout { display: block; }
 .wp-flyout .fh { padding: 9px 12px; color: #fff; font-weight: 600; background: #32373c; }
 .wp-flyout a { display: block; padding: 7px 12px; color: var(--mtext); }
 .wp-flyout a:hover { color: var(--hl); }
