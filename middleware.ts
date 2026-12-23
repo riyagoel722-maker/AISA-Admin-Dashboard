@@ -8,13 +8,13 @@ const PUBLIC_HOST = new URL(SITE_URL).host;
 const PRIVATE_PATHS = /^\/(admin|login|api)(\/|$)/;
 
 /**
- * Runs on every request. Four jobs:
+ * The request handling behind middleware(). Four jobs:
  *   0. Keep public pages on the public address only.
  *   1. Refresh the Supabase auth session cookie.
  *   2. Protect /admin — redirect anonymous users to /login.
  *   3. Serve CMS-managed 301/302 redirects for public paths.
  */
-export async function middleware(request: NextRequest) {
+async function handle(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const host = request.headers.get("host") ?? "";
   const isAdminHost = host.startsWith("admin.");
@@ -87,6 +87,22 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  return response;
+}
+
+/**
+ * Runs on every request, and keeps the dashboard and its sign-in out of search results.
+ *
+ * Search engines must be able to fetch a page to see this header, so robots.txt must
+ * not block these paths. Public pages never match: on the admin address they redirect.
+ */
+export async function middleware(request: NextRequest) {
+  const response = await handle(request);
+  const { pathname } = request.nextUrl;
+  const isAdminRoot = pathname === "/" && (request.headers.get("host") ?? "").startsWith("admin.");
+  if (isAdminRoot || PRIVATE_PATHS.test(pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   return response;
 }
 
