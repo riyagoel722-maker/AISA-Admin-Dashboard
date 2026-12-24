@@ -258,7 +258,7 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
         </div>
 
         <div className="card p-4 space-y-3">
-          <h3 className="text-sm font-semibold">Featured banner</h3>
+          <h3 className="text-sm font-semibold">Featured image</h3>
           <BannerField initial={post?.featured_image ?? null} onUploading={setUploading} onChange={markUnsaved} />
         </div>
 
