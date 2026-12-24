@@ -28,6 +28,17 @@ async function handle(request: NextRequest) {
     return NextResponse.redirect(`${SITE_URL}${pathname}${search}`, 308);
   }
 
+  // Never serve the app on *.vercel.app addresses: send people to the real domain.
+  const reqHost = request.headers.get("host") ?? "";
+  const path = request.nextUrl.pathname;
+  if (reqHost.endsWith(".vercel.app") && !path.startsWith("/api") && !path.startsWith("/auth")) {
+    const isAdminPath = path.startsWith("/admin") || path.startsWith("/login");
+    const base = isAdminPath
+      ? "https://admin.aisolutionsandautomation.com"
+      : (process.env.NEXT_PUBLIC_SITE_URL || "https://aisolutionsandautomation.com");
+    return NextResponse.redirect(new URL(path + request.nextUrl.search, base), 308);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
