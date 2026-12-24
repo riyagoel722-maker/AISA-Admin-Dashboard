@@ -68,13 +68,15 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
   const [metaDesc, setMetaDesc] = useState(seo?.meta_description ?? "");
   const [showSchedule, setShowSchedule] = useState(post?.status === "scheduled");
   const [scheduleAt, setScheduleAt] = useState("");
+  const [publishedAt, setPublishedAt] = useState("");
   const [timeZone, setTimeZone] = useState("");
 
   // Only the browser knows the writer's time zone, so this can't be rendered on the server
   useEffect(() => {
     setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (post?.scheduled_at) setScheduleAt(toLocalInput(post.scheduled_at));
-  }, [post?.scheduled_at]);
+    if (post?.published_at) setPublishedAt(toLocalInput(post.published_at));
+  }, [post?.scheduled_at, post?.published_at]);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (unsaved.current) e.preventDefault(); };
@@ -107,6 +109,7 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
     formData.set("intent", button?.value || "draft");
     formData.set("body", editorRef.current?.innerHTML ?? "");
     formData.set("scheduled_at", scheduleAt ? new Date(scheduleAt).toISOString() : "");
+    formData.set("published_at", publishedAt ? new Date(publishedAt).toISOString() : "");
 
     saving.current = true;
     unsaved.current = false;
@@ -218,6 +221,15 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
               {SAVED[notice.status]}
             </p>
           )}
+          <label className="block space-y-1">
+            <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>Published on</span>
+            <input type="datetime-local" className="field" value={publishedAt}
+              max={toLocalInput(new Date().toISOString())}
+              onChange={(e) => { setPublishedAt(e.target.value); markUnsaved(); }} />
+            <span className="block text-xs" style={{ color: "var(--color-muted)" }}>
+              {publishedAt ? "Shown on the article. Editing the post keeps this date." : "Leave empty to use the moment you publish."}
+            </span>
+          </label>
           <div className="flex flex-col gap-2">
             <button type="submit" value="draft" disabled={locked} className="btn btn-ghost justify-center">
               <Save size={15} /> {pending ? "Saving…" : status === "draft" ? "Save draft" : "Switch to draft"}

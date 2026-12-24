@@ -40,6 +40,7 @@ function readForm(formData: FormData) {
   const bannerId = text("featured_image_id");
   // The browser sends an absolute time: only it knows the writer's time zone
   const scheduledAt = new Date(text("scheduled_at"));
+  const chosenDate = text("published_at") ? new Date(text("published_at")) : null;
 
   if (!INTENTS.includes(status)) return { error: "Unknown action. Reload the page and try again." };
   if (!title) return { error: "Add a title first." };
@@ -49,6 +50,10 @@ function readForm(formData: FormData) {
     if (scheduledAt.getTime() <= Date.now()) {
       return { error: "That time has already passed. Choose a later time, or publish now." };
     }
+  }
+  if (chosenDate && isNaN(chosenDate.getTime())) return { error: "The published date is not valid." };
+  if (status === "published" && chosenDate && chosenDate.getTime() > Date.now() + 60_000) {
+    return { error: "The published date is in the future. Use Schedule to publish later." };
   }
   if (status !== "draft" && bannerId && !text("featured_image_alt")) {
     return { error: "Add alt text for the banner first." };
@@ -65,7 +70,9 @@ function readForm(formData: FormData) {
       featured_image_id: bannerId || null,
       reading_time: readingTime(body),
       scheduled_at: status === "scheduled" ? scheduledAt.toISOString() : null,
-      published_at: status === "published" ? new Date().toISOString() : null,
+      // The writer's chosen date wins; otherwise "now" (updatePost keeps an existing date)
+      published_at: status === "published" ? (chosenDate ?? new Date()).toISOString() : chosenDate?.toISOString() ?? null,
+      chosen_date: !!chosenDate,
     },
   };
 }
@@ -121,11 +128,12 @@ export async function createPost(formData: FormData): Promise<SaveResult> {
 
   const { payload, error: invalid } = readForm(formData);
   if (!payload) return { error: invalid };
+  const { chosen_date: _c, ...row } = payload;
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("posts")
-    .insert({ ...payload, author_id: profile.id })
+    .insert({ ...row, author_id: profile.id })
     .select("id")
     .single();
   if (error) return { error: explain(error) };
@@ -148,12 +156,13 @@ export async function updatePost(formData: FormData): Promise<SaveResult> {
 
   // Editing a live article must not move its publication date
   const { data: before } = await supabase.from("posts").select("status, published_at").eq("id", id).maybeSingle();
-  if (payload.status === "published" && before?.status === "published" && before.published_at) {
-    payload.published_at = before.published_at;
+  const { chosen_date, ...row } = payload;
+  if (row.status === "published" && !chosen_date && before?.published_at) {
+    row.published_at = before.published_at;
   }
 
   // Row Level Security skips a row it won't allow without raising an error, so ask for it back
-  const { data, error } = await supabase.from("posts").update(payload).eq("id", id).select("id").maybeSingle();
+  const { data, error } = await supabase.from("posts").update(row).eq("id", id).select("id").maybeSingle();
   if (error) return { error: explain(error) };
   if (!data) return { error: "Not saved: this account is not allowed to edit this post." };
 
@@ -167,7 +176,11 @@ export async function updatePost(formData: FormData): Promise<SaveResult> {
 export async function setStatus(id: string, status: ContentStatus) {
   const supabase = await createClient();
   const patch: Record<string, unknown> = { status };
-  if (status === "published") patch.published_at = new Date().toISOString();
+  if (status === "published") {
+    // Keep the original date when a post is published again
+    const { data: before } = await supabase.from("posts").select("published_at").eq("id", id).maybeSingle();
+    if (!before?.published_at) patch.published_at = new Date().toISOString();
+  }
   await supabase.from("posts").update(patch).eq("id", id);
   await logActivity(`set status: ${status}`, id);
   revalidatePath("/admin/posts");
