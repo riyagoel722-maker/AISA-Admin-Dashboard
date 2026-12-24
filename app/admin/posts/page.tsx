@@ -28,6 +28,7 @@ async function fetchPosts(filter: string, q: string): Promise<Post[] | null> {
     let query = supabase
       .from("posts")
       .select("id, slug, title, status, published_at, scheduled_at, updated_at, author_name")
+      .order("published_at", { ascending: false, nullsFirst: true })
       .order("updated_at", { ascending: false });
     const tab = TABS.find((t) => t.key === filter);
     if (tab?.status) query = query.eq("status", tab.status);
@@ -110,9 +111,13 @@ export default async function PostsPage({
                 <td style={{ color: "var(--body)" }}>{p.author_name || DEFAULT_AUTHOR}</td>
                 <td><span className={`badge ${badgeClass(p.status)}`} style={{ textTransform: "capitalize" }}>{p.status}</span></td>
                 <td style={{ color: "var(--muted)" }}>
-                  {p.status === "scheduled" && p.scheduled_at
-                    ? <>Goes live <LocalTime iso={p.scheduled_at} /></>
-                    : new Date(p.updated_at).toLocaleDateString()}
+                  {p.status === "published" && p.published_at ? (
+                    <>Published<br /><LocalTime wp iso={p.published_at} /></>
+                  ) : p.status === "scheduled" && p.scheduled_at ? (
+                    <>Scheduled<br /><LocalTime wp iso={p.scheduled_at} /></>
+                  ) : (
+                    <>Last Modified<br /><LocalTime wp iso={p.updated_at} /></>
+                  )}
                 </td>
               </tr>
             ))}
