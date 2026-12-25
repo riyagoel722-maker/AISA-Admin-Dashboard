@@ -11,6 +11,7 @@ import type { SaveResult } from "@/app/admin/posts/actions";
 import type { Category, ContentStatus, Post, SeoMeta } from "@/lib/types";
 import AuthorField from "./AuthorField";
 import BannerField from "./BannerField";
+import LinkPanel, { findLinkTarget, type LinkTarget } from "./LinkPanel";
 
 interface Props {
   action: (formData: FormData) => Promise<SaveResult>;
@@ -84,12 +85,13 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
+  const [linkTarget, setLinkTarget] = useState<LinkTarget | null>(null);
+
   const markUnsaved = () => { unsaved.current = true; };
 
   function exec(cmd: string) {
     if (cmd === "createLink") {
-      const url = prompt("Link URL");
-      if (url) document.execCommand("createLink", false, url);
+      setLinkTarget(linkTarget || !editorRef.current ? null : findLinkTarget(editorRef.current));
       return;
     }
     if (cmd.startsWith("formatBlock:")) {
@@ -182,14 +184,20 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
               const Icon = t.icon;
               return (
                 <button key={t.cmd} type="button" onClick={() => exec(t.cmd)} title={t.label}
+                  onMouseDown={(e) => e.preventDefault() /* keep the text selected */}
                   className="w-8 h-8 grid place-items-center rounded-md hover:bg-[var(--color-canvas-2)]">
                   <Icon size={16} />
                 </button>
               );
             })}
           </div>
+          {linkTarget && editorRef.current && (
+            <LinkPanel editor={editorRef.current} target={linkTarget}
+              onClose={() => setLinkTarget(null)} onChange={markUnsaved} />
+          )}
           <div
             ref={editorRef}
+            onMouseDown={() => setLinkTarget(null)}
             contentEditable={!(pending && !post?.id)}
             suppressContentEditableWarning
             className="prose-editor p-5 min-h-[360px] outline-none text-[0.95rem] leading-relaxed"
