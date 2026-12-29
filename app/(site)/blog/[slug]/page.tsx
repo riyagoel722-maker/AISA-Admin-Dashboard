@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getSeo, getPublishedPosts, categoryName, formatDate } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
-import { DEFAULT_AUTHOR } from "@/lib/types";
+import { authorJsonLd, getAuthorProfile } from "@/lib/author-profile";
+import AuthorBio from "@/components/site/AuthorBio";
 import ArticleCard from "@/components/site/ArticleCard";
 import NewsletterStrip from "@/components/site/NewsletterStrip";
 
@@ -40,6 +41,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const cat = post.categorySlug || "ai-tools-reviews";
   const name = categoryName(post.categorySlug);
+  const profile = getAuthorProfile(post.author);
 
   // Related: same category, excluding this post
   const all = await getPublishedPosts();
@@ -52,7 +54,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     description: post.excerpt || "",
     datePublished: post.published_at,
     dateModified: post.updated_at ?? post.published_at,
-    author: { "@type": post.author === DEFAULT_AUTHOR ? "Organization" : "Person", name: post.author },
+    author: authorJsonLd(post.author, SITE_URL),
     ...(post.banner && { image: [post.banner.url] }),
     publisher: { "@type": "Organization", name: "AISA – AI Solutions & Automation" },
     mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
@@ -79,7 +81,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <h1>{post.title}</h1>
               {post.excerpt && <p className="lead">{post.excerpt}</p>}
               <div className="meta">
-                <span className="author"><Author /> {post.author}</span>
+                <span className="author"><Author /> {profile ? <Link href="/about">{post.author}</Link> : post.author}</span>
                 <span><Cal /> <time dateTime={post.published_at ?? ""}>{formatDate(post.published_at)}</time></span>
                 <span><Clock /> {post.reading_time ?? 1} min read</span>
               </div>
@@ -98,6 +100,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="article-layout">
             <div className="article-content" style={{ gridColumn: "1 / -1" }}>
               <div className="article-body" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+              {profile && <AuthorBio author={profile} />}
               <div className="article-nav">
                 <Link className="text-link" href="/blog"><Back /> Back to all articles</Link>
                 <Link className="text-link" href={`/blog?category=${cat}`}>More in {name}</Link>
