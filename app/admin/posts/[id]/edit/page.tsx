@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import PostEditor from "@/components/admin/PostEditor";
-import { updatePost } from "../../actions";
 import { getAuthorNames } from "@/lib/authors";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Post, SeoMeta } from "@/lib/types";
@@ -39,7 +38,6 @@ export default async function EditPost({
       </Link>
       <PostEditor
         key={id}
-        action={updatePost}
         categories={(cats as Category[]) ?? []}
         authorNames={authorNames}
         post={post as Post}

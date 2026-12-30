@@ -7,14 +7,15 @@ import {
   Quote, Link2, Code, Save, Send, CalendarClock,
 } from "lucide-react";
 import { slugify } from "@/lib/slug";
-import type { SaveResult } from "@/app/admin/posts/actions";
+import { mediaUrl } from "@/lib/media";
+import { IMAGE_TYPES, uploadImage } from "@/lib/upload-image";
+import type { SaveResult } from "@/lib/posts/save";
 import type { Category, ContentStatus, Post, SeoMeta } from "@/lib/types";
 import AuthorField from "./AuthorField";
 import BannerField from "./BannerField";
 import LinkPanel, { findLinkTarget, type LinkTarget } from "./LinkPanel";
 
 interface Props {
-  action: (formData: FormData) => Promise<SaveResult>;
   categories: Category[];
   authorNames: string[];
   post?: Partial<Post>;
@@ -37,6 +38,39 @@ function toLocalInput(iso: string): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
+/**
+ * Pasted pictures arrive written out in full inside the text, which makes an article
+ * several megabytes long. Move each to the media library and leave a link in its place.
+ */
+async function storePastedImages(editor: HTMLElement) {
+  for (const img of editor.querySelectorAll<HTMLImageElement>('img[src^="data:image/"]')) {
+    const blob = await (await fetch(img.src)).blob();
+    if (!IMAGE_TYPES.includes(blob.type)) continue;
+    const { storage_path } = await uploadImage(blob, "articles", img.alt || "Pasted picture");
+    img.src = mediaUrl(storage_path);
+    img.removeAttribute("srcset");
+  }
+}
+
+/** Sends the form and says in plain words what happened, whatever goes wrong. */
+async function send(formData: FormData): Promise<SaveResult> {
+  const kept = "Your text is still here";
+  let response: Response;
+  try {
+    response = await fetch("/api/posts", { method: "POST", body: formData });
+  } catch {
+    return { error: `Not saved: no connection to the server. ${kept}. Check your internet and try again.` };
+  }
+  if (response.status === 413) {
+    return { error: `Not saved: the article is too large. ${kept}. Remove large pasted pictures or split it in two.` };
+  }
+  try {
+    return await response.json();
+  } catch {
+    return { error: `Not saved: the server had a problem (code ${response.status}). ${kept}, so try again in a minute.` };
+  }
+}
+
 const TOOLS = [
   { cmd: "bold", icon: Bold, label: "Bold" },
   { cmd: "italic", icon: Italic, label: "Italic" },
@@ -49,7 +83,7 @@ const TOOLS = [
   { cmd: "createLink", icon: Link2, label: "Link" },
 ];
 
-export default function PostEditor({ action, categories, authorNames, post, seo, categoryId, initialNotice }: Props) {
+export default function PostEditor({ categories, authorNames, post, seo, categoryId, initialNotice }: Props) {
   const editorRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -109,7 +143,6 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
     const button = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const formData = new FormData(e.currentTarget);
     formData.set("intent", button?.value || "draft");
-    formData.set("body", editorRef.current?.innerHTML ?? "");
     formData.set("scheduled_at", scheduleAt ? new Date(scheduleAt).toISOString() : "");
     formData.set("published_at", publishedAt ? new Date(publishedAt).toISOString() : "");
 
@@ -119,9 +152,11 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
     startTransition(async () => {
       let result: SaveResult;
       try {
-        result = await action(formData);
-      } catch {
-        result = { error: "Not saved: the server could not be reached. Your text is still here, so try again." };
+        if (editorRef.current) await storePastedImages(editorRef.current);
+        formData.set("body", editorRef.current?.innerHTML ?? "");
+        result = await send(formData);
+      } catch (error) {
+        result = { error: `Not saved: a pasted picture could not be uploaded (${(error as Error).message}). Your text is still here. Remove the picture or try again.` };
       }
 
       if (result.id && !post?.id) {
@@ -137,6 +172,7 @@ export default function PostEditor({ action, categories, authorNames, post, seo,
       startTransition(() => {
         setNotice(result);
         if (result.slug) setSlug(result.slug);
+        if (result.id) router.refresh();
       });
     });
   }
