@@ -2268,22 +2268,18 @@ a.badge:hover {
   margin-top: 12px;
 }
 
-.about-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 32px 48px;
+.about-audience {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
-.about-hero .page-hero-text {
-  flex: 1 1 320px;
+.about-author {
+  scroll-margin-top: var(--header-h);
 }
 
-.author-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 20px;
+.about-author .author-bio {
+  max-width: 896px;
+  margin-top: 32px;
+  background: var(--white);
 }
 
 .about-contact .actions {

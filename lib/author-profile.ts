@@ -1,5 +1,5 @@
 /**
- * The person behind the site, shown in the bio under each article and on /about.
+ * The person behind the site, shown in the bio under each article and in a section of /about.
  * Every word here is public: only put in facts the owner has confirmed.
  */
 export interface AuthorProfile {
@@ -7,13 +7,11 @@ export interface AuthorProfile {
   /** Other spellings saved on posts that mean the same person. */
   aliases: string[];
   role: string;
-  /** One or two sentences, shown under every article. */
+  /** One or two sentences, shown under every article and on /about. */
   shortBio: string;
-  /** Paragraphs for the About page. */
-  background: string[];
   /** Square image under /public, e.g. "/assets/images/author/name.jpg". Initials are shown until it is set. */
   photo: string | null;
-  /** Public profiles (LinkedIn, GitHub), also given to search engines as sameAs. */
+  /** Public profiles (LinkedIn, GitHub), given to search engines as sameAs. */
   links: { label: string; url: string }[];
 }
 
@@ -22,10 +20,6 @@ export const SITE_AUTHOR: AuthorProfile = {
   aliases: ["Riya"],
   role: "Automation developer and AI writer",
   shortBio: "Riya Goel is an automation developer who writes about AI from a builder's point of view. At AISA, she explains AI tools, new models and business automation in plain English, with step-by-step guides and clear breakdowns of what business software costs.",
-  background: [
-    "Riya Goel is an automation developer: she builds systems that take repetitive work off people's hands. She writes AISA from that point of view, looking at AI as something that has to work in practice.",
-    "Her articles cover AI tools, new AI models and business automation. They include a step-by-step guide to building a first AI agent in n8n, an explainer on OpenAI's GPT-6.3 Astra and a cost breakdown of the WhatsApp Business API in India.",
-  ],
   photo: "/assets/images/author/riya-goel.jpg",
   links: [],
 };
@@ -52,7 +46,7 @@ export function authorJsonLd(name: string, siteUrl: string) {
     "@type": "Person",
     "@id": `${siteUrl}/about#author`,
     name: profile.name,
-    url: `${siteUrl}/about`,
+    url: `${siteUrl}/about#author`,
     jobTitle: profile.role,
     description: profile.shortBio,
     ...(profile.photo && { image: `${siteUrl}${profile.photo}` }),

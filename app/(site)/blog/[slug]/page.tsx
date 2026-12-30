@@ -81,7 +81,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <h1>{post.title}</h1>
               {post.excerpt && <p className="lead">{post.excerpt}</p>}
               <div className="meta">
-                <span className="author"><Author /> {profile ? <Link href="/about">{post.author}</Link> : post.author}</span>
+                <span className="author"><Author /> {profile ? <Link href="/about#author">{post.author}</Link> : post.author}</span>
                 <span><Cal /> <time dateTime={post.published_at ?? ""}>{formatDate(post.published_at)}</time></span>
                 <span><Clock /> {post.reading_time ?? 1} min read</span>
               </div>
