@@ -26,7 +26,7 @@ export const SITE_AUTHOR: AuthorProfile = {
     "Riya Goel is an automation developer: she builds systems that take repetitive work off people's hands. She writes AISA from that point of view, looking at AI as something that has to work in practice.",
     "Her articles cover AI tools, new AI models and business automation. They include a step-by-step guide to building a first AI agent in n8n, an explainer on OpenAI's GPT-6.3 Astra and a cost breakdown of the WhatsApp Business API in India.",
   ],
-  photo: null,
+  photo: "/assets/images/author/riya-goel.jpg",
   links: [],
 };
 
