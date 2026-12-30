@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import PostEditor from "@/components/admin/PostEditor";
-import { createPost } from "../actions";
 import { getAuthorNames } from "@/lib/authors";
 import { createClient } from "@/lib/supabase/server";
 import type { Category } from "@/lib/types";
@@ -26,7 +25,7 @@ export default async function NewPost() {
       <Link href="/admin/posts" className="inline-flex items-center gap-1 text-sm" style={{ color: "var(--color-muted)" }}>
         <ChevronLeft size={15} /> Back to posts
       </Link>
-      <PostEditor action={createPost} categories={categories} authorNames={authorNames} />
+      <PostEditor categories={categories} authorNames={authorNames} />
     </div>
   );
 }
