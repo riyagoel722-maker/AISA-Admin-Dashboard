@@ -35,7 +35,7 @@ export default function AboutPage() {
           <div className="page-hero-text">
             <p className="eyebrow">About AISA</p>
             <h1>Hi, I&apos;m {author.name}.</h1>
-            <p className="lead">I&apos;m a developer who builds automations, and I write AISA.</p>
+            <p className="lead">I&apos;m a developer who builds automations. I write AISA to help people choose AI tools, understand what they cost and put them to work.</p>
           </div>
         </div>
       </section>

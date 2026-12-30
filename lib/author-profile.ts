@@ -20,9 +20,12 @@ export interface AuthorProfile {
 export const SITE_AUTHOR: AuthorProfile = {
   name: "Riya",
   aliases: ["Riya"],
-  role: "Developer who builds automations",
-  shortBio: "Riya is a developer who builds automations, and writes AISA's articles on AI tools and business automation.",
-  background: ["Riya is a developer who builds automations. AISA is where Riya writes about AI tools, new models and automating everyday work."],
+  role: "Automation developer and writer at AISA",
+  shortBio: "Riya is a developer who builds automations and the writer behind AISA. Riya covers AI tools, new AI models and business automation, with practical guides on topics such as building a first AI agent in n8n and what the WhatsApp Business API costs in India.",
+  background: [
+    "Riya is a developer who builds automations: systems that take repetitive work off people's hands. That is the point of view behind AISA, which looks at AI from the side of someone who has to make it work, not just read about it.",
+    "On AISA, Riya writes step-by-step guides, explains new AI models in plain English and breaks down what business tools really cost. Articles range from building a first AI agent for free to WhatsApp Business API pricing in India.",
+  ],
   photo: null,
   links: [],
 };
