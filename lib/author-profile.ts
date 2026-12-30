@@ -18,12 +18,12 @@ export interface AuthorProfile {
 }
 
 export const SITE_AUTHOR: AuthorProfile = {
-  name: "Riya",
+  name: "Riya Goel",
   aliases: ["Riya"],
   role: "Automation developer and AI writer",
-  shortBio: "Riya is an automation developer who writes about AI from a builder's point of view. At AISA, she explains AI tools, new models and business automation in plain English, with step-by-step guides and clear breakdowns of what business software costs.",
+  shortBio: "Riya Goel is an automation developer who writes about AI from a builder's point of view. At AISA, she explains AI tools, new models and business automation in plain English, with step-by-step guides and clear breakdowns of what business software costs.",
   background: [
-    "Riya is an automation developer: she builds systems that take repetitive work off people's hands. She writes AISA from that point of view, looking at AI as something that has to work in practice.",
+    "Riya Goel is an automation developer: she builds systems that take repetitive work off people's hands. She writes AISA from that point of view, looking at AI as something that has to work in practice.",
     "Her articles cover AI tools, new AI models and business automation. They include a step-by-step guide to building a first AI agent in n8n, an explainer on OpenAI's GPT-6.3 Astra and a cost breakdown of the WhatsApp Business API in India.",
   ],
   photo: null,
