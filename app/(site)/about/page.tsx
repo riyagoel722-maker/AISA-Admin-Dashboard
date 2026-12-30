@@ -1,27 +1,47 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SITE_AUTHOR, authorJsonLd } from "@/lib/author-profile";
+import { SITE_AUTHOR } from "@/lib/author-profile";
 import { CATEGORIES, CATEGORY_DESCRIPTIONS, CATEGORY_ORDER } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
-import AuthorPhoto from "@/components/site/AuthorPhoto";
+import AuthorBio from "@/components/site/AuthorBio";
 
-const title = "About | AISA – AI Solutions & Automation";
-const description = `AISA is written by ${SITE_AUTHOR.name}, a developer who builds automations. Who is behind the site and what it covers.`;
+const title = "About AISA – AI Solutions & Automation";
+const description = "AISA is an online publication that makes AI and business automation easier to understand and use. What it covers, who it is for and the team behind it.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: `${SITE_URL}/about` },
-  openGraph: { type: "profile", title, description, url: `${SITE_URL}/about`, siteName: "AISA – AI Solutions & Automation" },
+  openGraph: { type: "website", title, description, url: `${SITE_URL}/about`, siteName: "AISA – AI Solutions & Automation" },
 };
 
+const AUDIENCE = [
+  { name: "Small business owners", text: "Working out which tasks are worth automating, and what the tools will cost." },
+  { name: "Marketers and creators", text: "Using AI for research, content, campaigns and reporting." },
+  { name: "Freelancers and professionals", text: "Looking for tools and workflows that save time on everyday work." },
+  { name: "Students and educators", text: "Learning how AI works, without the jargon." },
+];
+
+const APPROACH = [
+  { name: "Practical first", text: "We focus on what you can do with AI at work, not on technology for its own sake." },
+  { name: "Plain English", text: "Our articles are written for people without a technical background." },
+  { name: "Clear about costs", text: "We look at what tools charge, including free plans and extra fees, because price often decides what's worth using." },
+];
+
 export default function AboutPage() {
-  const author = SITE_AUTHOR;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ProfilePage",
+    "@type": "AboutPage",
     url: `${SITE_URL}/about`,
-    mainEntity: authorJsonLd(author.name, SITE_URL),
+    name: title,
+    description,
+    mainEntity: {
+      "@type": "Organization",
+      name: "AISA – AI Solutions & Automation",
+      alternateName: "AISA",
+      url: SITE_URL,
+      logo: `${SITE_URL}/assets/brand/aisa-app-icon-192.png`,
+    },
   };
 
   return (
@@ -30,33 +50,31 @@ export default function AboutPage() {
 
       <section className="page-hero">
         <div className="bg-grid" aria-hidden="true"></div>
-        <div className="container page-hero-inner about-hero">
-          <AuthorPhoto name={author.name} photo={author.photo} size={176} />
+        <div className="container page-hero-inner">
           <div className="page-hero-text">
             <p className="eyebrow">About AISA</p>
-            <h1>Hi, I&apos;m {author.name}.</h1>
-            <p className="lead">I&apos;m a developer who builds automations. I write AISA to help people choose AI tools, understand what they cost and put them to work.</p>
+            <h1>Making AI easier to understand and put to work</h1>
+            <p className="lead">AISA, short for AI Solutions &amp; Automation, is an online publication about AI tools, new AI models and business automation.</p>
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="background-heading">
+      <section className="section" aria-labelledby="why-heading">
         <div className="container">
           <div className="section-head">
-            <h2 className="section-title" id="background-heading">Who writes this site</h2>
-            {author.background.map((p) => <p className="section-intro" key={p}>{p}</p>)}
-            {author.links.length > 0 && (
-              <ul className="author-links">
-                {author.links.map((l) => <li key={l.url}><a className="text-link" href={l.url} rel="me noopener">{l.label}</a></li>)}
-              </ul>
-            )}
+            <h2 className="section-title" id="why-heading">Why AISA exists</h2>
+            <p className="section-intro">Artificial intelligence is changing how businesses operate, but it can be hard to know where to start. New tools and models appear all the time, and it isn&apos;t always clear what they do, what they cost or whether you need them.</p>
+            <p className="section-intro">AISA helps with that. We publish guides, explainers and cost breakdowns that help people and businesses find smarter ways to work.</p>
           </div>
+          <ul className="grid grid--3 about-topics">
+            {APPROACH.map((a) => <li key={a.name}><h3>{a.name}</h3><p>{a.text}</p></li>)}
+          </ul>
         </div>
       </section>
 
       <section className="section section--mist" aria-labelledby="covers-heading">
         <div className="container">
-          <h2 className="section-title" id="covers-heading">What AISA covers</h2>
+          <h2 className="section-title" id="covers-heading">What we cover</h2>
           <ul className="grid grid--3 about-topics">
             {CATEGORY_ORDER.map((slug) => (
               <li key={slug}>
@@ -68,11 +86,27 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section className="section" aria-labelledby="audience-heading">
+        <div className="container">
+          <h2 className="section-title" id="audience-heading">Who it&apos;s for</h2>
+          <ul className="grid about-topics about-audience">
+            {AUDIENCE.map((a) => <li key={a.name}><h3>{a.name}</h3><p>{a.text}</p></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section section--mist about-author" id="author" aria-labelledby="author-heading">
+        <div className="container">
+          <h2 className="section-title" id="author-heading">About Our Team</h2>
+          <AuthorBio name={SITE_AUTHOR.name} linkToAbout={false} />
+        </div>
+      </section>
+
       <section className="section about-contact" aria-labelledby="contact-heading">
         <div className="container">
           <div className="section-head">
             <h2 className="section-title" id="contact-heading">Get in touch</h2>
-            <p className="section-intro">Spotted a mistake, or have a question about automating something? Send me a message.</p>
+            <p className="section-intro">Spotted a mistake, have a question, or want to suggest a topic? Send us a message.</p>
             <div className="actions">
               <Link className="btn btn--primary" href="/contact">Contact Us</Link>
               <Link className="btn btn--secondary" href="/blog">Read the articles</Link>
