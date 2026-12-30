@@ -97,7 +97,10 @@ export default function AboutPage() {
 
       <section className="section section--mist about-author" id="author" aria-labelledby="author-heading">
         <div className="container">
-          <h2 className="section-title" id="author-heading">About Our Team</h2>
+          <div className="section-head">
+            <h2 className="section-title" id="author-heading">About Our Team</h2>
+            <p className="section-intro">The AISA team brings together automation development and clear, practical writing. We write for people who want to use AI at work, so we focus on what a tool does, what it costs and where it helps. If something we&apos;ve published is wrong or out of date, please <Link className="text-link" href="/contact">tell us</Link>.</p>
+          </div>
           <AuthorBio name={SITE_AUTHOR.name} linkToAbout={false} />
         </div>
       </section>
