@@ -1,17 +1,23 @@
 import Link from "next/link";
-import type { AuthorProfile } from "@/lib/author-profile";
+import { getAuthorProfile } from "@/lib/author-profile";
 import AuthorPhoto from "./AuthorPhoto";
 
-/** Shown under every article by a writer who has a profile. */
-export default function AuthorBio({ author }: { author: AuthorProfile }) {
+/** Shown under every article. A writer without a profile gets their name only, never someone else's description. */
+export default function AuthorBio({ name }: { name: string }) {
+  const profile = getAuthorProfile(name);
   return (
     <aside className="author-bio" aria-label="About the author">
-      <AuthorPhoto author={author} size={80} />
+      <AuthorPhoto name={name} photo={profile?.photo} size={80} />
       <div>
-        <p className="author-bio-name">{author.name}</p>
-        <p className="author-bio-role">{author.role}</p>
-        <p>{author.shortBio}</p>
-        <Link className="text-link" href="/about">More about {author.name}</Link>
+        <p className="author-bio-label">Written by</p>
+        <p className="author-bio-name">{name}</p>
+        {profile && (
+          <>
+            <p className="author-bio-role">{profile.role}</p>
+            <p>{profile.shortBio}</p>
+            <Link className="text-link" href="/about">More about {name}</Link>
+          </>
+        )}
       </div>
     </aside>
   );

@@ -100,7 +100,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="article-layout">
             <div className="article-content" style={{ gridColumn: "1 / -1" }}>
               <div className="article-body" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
-              {profile && <AuthorBio author={profile} />}
+              <AuthorBio name={post.author} />
               <div className="article-nav">
                 <Link className="text-link" href="/blog"><Back /> Back to all articles</Link>
                 <Link className="text-link" href={`/blog?category=${cat}`}>More in {name}</Link>

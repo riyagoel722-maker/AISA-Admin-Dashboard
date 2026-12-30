@@ -31,7 +31,7 @@ export default function AboutPage() {
       <section className="page-hero">
         <div className="bg-grid" aria-hidden="true"></div>
         <div className="container page-hero-inner about-hero">
-          <AuthorPhoto author={author} size={176} />
+          <AuthorPhoto name={author.name} photo={author.photo} size={176} />
           <div className="page-hero-text">
             <p className="eyebrow">About AISA</p>
             <h1>Hi, I&apos;m {author.name}.</h1>

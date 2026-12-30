@@ -29,7 +29,7 @@ export const SITE_AUTHOR: AuthorProfile = {
 
 const normalise = (name: string) => name.trim().toLowerCase();
 
-/** The profile for a name saved on a post. A guest writer's name has no profile, so gets no bio. */
+/** The profile for a name saved on a post. A guest writer's name has no profile, so gets no description. */
 export function getAuthorProfile(name: string): AuthorProfile | null {
   const known = [SITE_AUTHOR.name, ...SITE_AUTHOR.aliases].map(normalise);
   return known.includes(normalise(name)) ? SITE_AUTHOR : null;
