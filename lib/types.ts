@@ -1,3 +1,5 @@
+import { SITE_AUTHOR } from "@/lib/author-profile";
+
 export type UserRole = "administrator" | "editor" | "author" | "contributor";
 export type UserStatus = "active" | "invited" | "suspended";
 export type ContentStatus =
@@ -41,7 +43,7 @@ export interface Media {
 }
 
 /** Shown when a post has no author name of its own. */
-export const DEFAULT_AUTHOR = "AISA Editorial Team";
+export const DEFAULT_AUTHOR = SITE_AUTHOR.name;
 
 export interface Post {
   id: string;

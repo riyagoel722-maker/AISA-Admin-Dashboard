@@ -22,6 +22,7 @@ export default function Header() {
             <ul>
               <li><Link href="/">Home</Link></li>
               <li><Link href="/blog">Blog</Link></li>
+              <li><Link href="/about">About</Link></li>
             </ul>
           </nav>
           <div className="header-right">
@@ -41,6 +42,7 @@ export default function Header() {
           <ul>
             <li><Link href="/" onClick={() => setOpen(false)}>Home <Arrow /></Link></li>
             <li><Link href="/blog" onClick={() => setOpen(false)}>Blog <Arrow /></Link></li>
+            <li><Link href="/about" onClick={() => setOpen(false)}>About <Arrow /></Link></li>
             <li><Link href="/contact" onClick={() => setOpen(false)}>Contact Us <Arrow /></Link></li>
           </ul>
           <div className="mobile-menu-brand">

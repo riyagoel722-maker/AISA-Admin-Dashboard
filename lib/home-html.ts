@@ -94,7 +94,7 @@ export const HOME_HTML = `    <!-- ===== 1. HERO ===== -->
           <p>AI is changing how businesses operate, communicate, and grow. But knowing which technologies to use and how to implement them effectively can be challenging.</p>
           <p>AI Solutions &amp; Automation bridges that gap by bringing together practical AI knowledge, automation insights, and business-focused technology solutions.</p>
           <p>From understanding emerging AI tools to discovering smarter workflows, we help businesses explore opportunities to make their operations more efficient.</p>
-          <a class="text-link" href="#why-aisa">Learn More About Us <svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/> </svg></a>
+          <a class="text-link" href="/about">Learn More About Us <svg aria-hidden="true" focusable="false" class="icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/> </svg></a>
         </div>
       </div>
     </section>

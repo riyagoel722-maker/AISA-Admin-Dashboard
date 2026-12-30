@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 type Entry = MetadataRoute.Sitemap[number];
 
 /**
- * Home, blog, each category that has articles, every published article, contact.
+ * Home, blog, each category that has articles, every published article, about, contact.
  * Policy pages are left out while they are noindex. Google ignores <priority> and
  * <changefreq>, so only <lastmod> is given, and only where the real date is known.
  */
@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/blog", latest(posts)),
     ...categories,
     ...posts.map((p) => entry(`/blog/${p.slug}`, p.updated_at)),
+    entry("/about"),
     entry("/contact"),
   ];
 }

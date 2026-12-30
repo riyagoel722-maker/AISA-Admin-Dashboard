@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { mediaUrl } from "@/lib/media";
-import { DEFAULT_AUTHOR } from "@/lib/types";
+import { displayAuthor } from "@/lib/author-profile";
 
 export interface Category { slug: string; name: string; }
 
@@ -71,7 +71,7 @@ function toPost(r: Row): BlogPost {
     updated_at: r.updated_at ?? null,
     reading_time: r.reading_time,
     categorySlug: r.post_categories?.[0]?.categories?.slug ?? null,
-    author: r.author_name || DEFAULT_AUTHOR,
+    author: displayAuthor(r.author_name),
     banner: image ? { url: mediaUrl(image.storage_path), alt: image.alt_text ?? "", width: image.width, height: image.height } : null,
   };
 }
