@@ -16,16 +16,16 @@ export const metadata: Metadata = {
 };
 
 const AUDIENCE = [
-  { name: "Small business owners", text: "Working out which tasks are worth automating, and what the tools will cost." },
-  { name: "Marketers and creators", text: "Using AI for research, content, campaigns and reporting." },
-  { name: "Freelancers and professionals", text: "Looking for tools and workflows that save time on everyday work." },
-  { name: "Students and educators", text: "Learning how AI works, without the jargon." },
+  { name: "Small Business Owners", text: "Working out which tasks are worth automating, and what the tools will cost." },
+  { name: "Marketers and Creators", text: "Using AI for research, content, campaigns and reporting." },
+  { name: "Freelancers and Professionals", text: "Looking for tools and workflows that save time on everyday work." },
+  { name: "Students and Educators", text: "Learning how AI works, without the jargon." },
 ];
 
 const APPROACH = [
-  { name: "Practical first", text: "We focus on what you can do with AI at work, not on technology for its own sake." },
+  { name: "Practical First", text: "We focus on what you can do with AI at work, not on technology for its own sake." },
   { name: "Plain English", text: "Our articles are written for people without a technical background." },
-  { name: "Clear about costs", text: "We look at what tools charge, including free plans and extra fees, because price often decides what's worth using." },
+  { name: "Clear About Costs", text: "We look at what tools charge, including free plans and extra fees, because price often decides what's worth using." },
 ];
 
 export default function AboutPage() {
@@ -53,7 +53,7 @@ export default function AboutPage() {
         <div className="container page-hero-inner">
           <div className="page-hero-text">
             <p className="eyebrow">About AISA</p>
-            <h1>Making AI easier to understand and put to work</h1>
+            <h1>Making AI Easier to Understand and Put to Work</h1>
             <p className="lead">AISA, short for AI Solutions &amp; Automation, is an online publication about AI tools, new AI models and business automation.</p>
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function AboutPage() {
       <section className="section" aria-labelledby="why-heading">
         <div className="container">
           <div className="section-head">
-            <h2 className="section-title" id="why-heading">Why AISA exists</h2>
+            <h2 className="section-title" id="why-heading">Why AISA Exists</h2>
             <p className="section-intro">Artificial intelligence is changing how businesses operate, but it can be hard to know where to start. New tools and models appear all the time, and it isn&apos;t always clear what they do, what they cost or whether you need them.</p>
             <p className="section-intro">AISA helps with that. We publish guides, explainers and cost breakdowns that help people and businesses find smarter ways to work.</p>
           </div>
@@ -74,7 +74,7 @@ export default function AboutPage() {
 
       <section className="section section--mist" aria-labelledby="covers-heading">
         <div className="container">
-          <h2 className="section-title" id="covers-heading">What we cover</h2>
+          <h2 className="section-title" id="covers-heading">What We Cover</h2>
           <ul className="grid grid--3 about-topics">
             {CATEGORY_ORDER.map((slug) => (
               <li key={slug}>
@@ -88,7 +88,7 @@ export default function AboutPage() {
 
       <section className="section" aria-labelledby="audience-heading">
         <div className="container">
-          <h2 className="section-title" id="audience-heading">Who it&apos;s for</h2>
+          <h2 className="section-title" id="audience-heading">Who It&apos;s For</h2>
           <ul className="grid about-topics about-audience">
             {AUDIENCE.map((a) => <li key={a.name}><h3>{a.name}</h3><p>{a.text}</p></li>)}
           </ul>
@@ -105,7 +105,7 @@ export default function AboutPage() {
       <section className="section about-contact" aria-labelledby="contact-heading">
         <div className="container">
           <div className="section-head">
-            <h2 className="section-title" id="contact-heading">Get in touch</h2>
+            <h2 className="section-title" id="contact-heading">Get in Touch</h2>
             <p className="section-intro">Spotted a mistake, have a question, or want to suggest a topic? Send us a message.</p>
             <div className="actions">
               <Link className="btn btn--primary" href="/contact">Contact Us</Link>
